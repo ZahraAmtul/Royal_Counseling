@@ -1,4 +1,4 @@
-# MindCare Counseling - Appointment Booking System
+# SoulCare Counsellors - Appointment Booking System
 
 A simple Django-based appointment booking system for multiple psychologists/counselors.
 
