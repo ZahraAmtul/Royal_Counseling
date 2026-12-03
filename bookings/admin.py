@@ -1,12 +1,16 @@
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
 from datetime import datetime, time, timedelta
 
 from django.db import models
+from django.contrib import messages
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from .models import Counselor, Service, Availability, Appointment, ContactMessage
+from .payments import bank_lines, client_whatsapp_link, format_money
 
 
 class CounselorFilteredAdmin(admin.ModelAdmin):
@@ -84,7 +88,7 @@ class CounselorFilteredAdmin(admin.ModelAdmin):
 # Friendly date/time widgets
 # -----------------------------------------------------------------------------
 
-TIME_STEP_MINUTES = 30  # dropdown interval
+TIME_STEP_MINUTES = 15  # dropdown interval
 DAY_START_HOUR = 6  # first option: 6:00 AM
 DAY_END_HOUR = 23  # last option: 11:00 PM
 
@@ -178,7 +182,7 @@ admin.site.register(User, UserAdmin)
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ['name', 'duration_minutes', 'price', 'is_active', 'counselor_count']
+    list_display = ['name', 'duration_minutes', 'fee', 'is_active', 'counselor_count']
     list_filter = ['is_active']
     search_fields = ['name', 'description']
 
@@ -198,6 +202,10 @@ class ServiceAdmin(admin.ModelAdmin):
         return obj.counselors.count()
 
     counselor_count.short_description = 'Counselors'
+
+    @admin.display(description='Fee (PKR)', ordering='price')
+    def fee(self, obj):
+        return format_money(obj.price)
 
     def has_module_permission(self, request):
         return request.user.is_superuser
@@ -329,13 +337,76 @@ class AvailabilityAdmin(FriendlyDateTimeMixin, CounselorFilteredAdmin):
 
 @admin.register(Appointment)
 class AppointmentAdmin(FriendlyDateTimeMixin, CounselorFilteredAdmin):
-    list_display = ['client_name', 'counselor', 'service', 'appointment_date', 'time_range', 'status', 'created_at']
+    list_display = ['client_name', 'counselor', 'service', 'appointment_date', 'time_range', 'fee', 'status_badge', 'created_at']
     list_filter = ['status', 'appointment_date']
     list_select_related = ['counselor__user', 'service']
     search_fields = ['client_name', 'client_email', 'client_phone']
     date_hierarchy = 'appointment_date'
     # End time is calculated from the service length when saved
-    readonly_fields = ['end_time', 'created_at', 'updated_at']
+    readonly_fields = ['end_time', 'payment_panel', 'created_at', 'updated_at']
+
+    actions = ['mark_paid_and_confirm']
+
+    @admin.action(description='Payment received: confirm selected bookings')
+    def mark_paid_and_confirm(self, request, queryset):
+        count = queryset.filter(status='pending').update(status='confirmed')
+        self.message_user(request, f'{count} booking(s) confirmed.', messages.SUCCESS)
+
+    @admin.display(description='Status', ordering='status')
+    def status_badge(self, obj):
+        colors = {'pending': '#b26a00', 'confirmed': '#2e7d32', 'cancelled': '#6c757d', 'completed': '#1565c0'}
+        label = 'Pending payment' if obj.status == 'pending' else obj.get_status_display()
+        return format_html('<span style="color:{};font-weight:600;">{}</span>', colors.get(obj.status, '#333'), label)
+
+    @admin.display(description='Fee')
+    def fee(self, obj):
+        return format_money(obj.service.price)
+
+    @admin.display(description='Payment')
+    def payment_panel(self, obj):
+        if obj is None or not obj.pk:
+            return mark_safe(
+                '<strong>Fee: every session is Rs. 3,500.</strong><br>'
+                'Leave the status as <em>Pending payment</em>. After you save, a button appears here '
+                'to send the client the bank details on WhatsApp. Change the status to '
+                '<em>Confirmed</em> once the payment screenshot is received.'
+            )
+        if obj.status == 'pending':
+            state = '<span style="color:#b26a00;font-weight:600;">Waiting for payment</span>'
+        elif obj.status in ('confirmed', 'completed'):
+            state = '<span style="color:#2e7d32;font-weight:600;">Paid</span>'
+        else:
+            state = '<span style="color:#6c757d;">Cancelled</span>'
+        html = format_html('<p style="margin:0 0 6px"><strong>Amount: {}</strong> &nbsp; {}</p>',
+                           format_money(obj.service.price), mark_safe(state))
+        lines = bank_lines()
+        if lines:
+            html += format_html('<p style="margin:0 0 8px;color:#555">{}</p>',
+                                mark_safe('<br>'.join(format_html('{}', line) for line in lines)))
+        link = client_whatsapp_link(obj)
+        if obj.status == 'pending' and link:
+            html += format_html(
+                '<a class="button" href="{}" target="_blank" rel="noopener" '
+                'style="background:#25d366;color:#fff;padding:6px 12px;border-radius:4px;">'
+                'Send payment details to {} on WhatsApp</a>'
+                '<p style="margin:8px 0 0;color:#555">When the screenshot arrives, set the status to '
+                '<em>Confirmed</em> and save (or use the "Payment received" action in the list).</p>',
+                link, obj.client_name,
+            )
+        elif obj.status == 'pending':
+            html += mark_safe('<p style="color:#b00">Add a valid client phone number to send payment details on WhatsApp.</p>')
+        return html
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if not change and obj.status == 'pending':
+            link = client_whatsapp_link(obj)
+            if link:
+                self.message_user(request, format_html(
+                    'Booking #{} saved as Pending payment ({}). '
+                    '<a href="{}" target="_blank" rel="noopener">Send the payment details to {} on WhatsApp</a>.',
+                    obj.pk, format_money(obj.service.price), link, obj.client_name,
+                ), messages.WARNING)
 
     @admin.display(description='Time', ordering='start_time')
     def time_range(self, obj):
@@ -346,7 +417,12 @@ class AppointmentAdmin(FriendlyDateTimeMixin, CounselorFilteredAdmin):
             'fields': ('client_name', 'client_email', 'client_phone', 'notes')
         }),
         ('Appointment Details', {
-            'fields': ('counselor', 'service', 'appointment_date', 'start_time', 'end_time', 'status')
+            'fields': ('counselor', 'service', 'appointment_date', 'start_time', 'end_time')
+        }),
+        ('Payment', {
+            'fields': ('payment_panel', 'status'),
+            'description': 'Clients pay by bank transfer and send the screenshot on WhatsApp. '
+                           'A booking stays "Pending payment" until you confirm it.',
         }),
         ('Metadata', {
             'fields': ('created_at', 'updated_at'),
@@ -394,6 +470,6 @@ class ContactMessageAdmin(admin.ModelAdmin):
         return request.user.is_superuser
 
 
-admin.site.site_header = "STU Counseling Admin"
-admin.site.site_title = "STU Admin"
-admin.site.index_title = "Welcome to STU Management Portal"
+admin.site.site_header = f"{settings.SITE_NAME} Admin"
+admin.site.site_title = f"{settings.SITE_NAME} Admin"
+admin.site.index_title = f"Welcome to the {settings.SITE_NAME} portal"

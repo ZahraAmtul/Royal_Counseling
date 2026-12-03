@@ -2,7 +2,7 @@ from datetime import datetime, date, timedelta
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Case, When, IntegerField, Prefetch
+from django.db.models import Prefetch
 from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
@@ -100,26 +100,25 @@ class HomeView(TemplateView):
     """Landing page"""
     template_name = 'bookings/home.html'
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['counselors'] = Counselor.objects.filter(is_active=True).select_related('user')[:3]
-        context['services'] = Service.objects.filter(is_active=True)
-        return context
-
 
 class CounselorListView(ListView):
-    """All active counselors; anyone with a role label (e.g. the founder) is listed first."""
+    """
+    "Our Team" page. People with a role label (e.g. Admin, Founder) are shown in their
+    own section with no booking button; everyone else is listed under Counsellors.
+    """
     model = Counselor
     template_name = 'bookings/counselor_list.html'
     context_object_name = 'counselors'
 
     def get_queryset(self):
-        return (
-            Counselor.objects.filter(is_active=True)
-            .select_related('user')
-            .annotate(has_role=Case(When(role_label='', then=1), default=0, output_field=IntegerField()))
-            .order_by('has_role', 'user__first_name')
-        )
+        return Counselor.objects.filter(is_active=True).select_related('user').order_by('user__first_name')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        people = list(context['counselors'])
+        context['leadership'] = [c for c in people if c.role_label]
+        context['counsellors'] = [c for c in people if not c.role_label]
+        return context
 
 
 class ServicesView(TemplateView):
@@ -312,7 +311,8 @@ class BookingConfirmView(BookingStateMixin, View):
             appointment.service = data['service']
             appointment.appointment_date = data['appointment_date']
             appointment.start_time = data['start_time']
-            appointment.status = 'confirmed'
+            # Every session is paid: it stays "Pending payment" until the admin confirms the transfer.
+            appointment.status = 'pending'
             appointment.save()
 
         for key in BOOKING_KEYS:
@@ -320,7 +320,7 @@ class BookingConfirmView(BookingStateMixin, View):
         owned = request.session.get(OWNED_KEY, [])
         request.session[OWNED_KEY] = (owned + [appointment.id])[-20:]
 
-        messages.success(request, 'Your appointment has been booked successfully!')
+        messages.success(request, 'Booking received! Please complete the payment to confirm it.')
         return redirect('booking_success', appointment_id=appointment.id)
 
 

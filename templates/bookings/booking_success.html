@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static booking_tags %}
 
-{% block title %}Appointment booked{% endblock %}
+{% block title %}{% if appointment.status == 'pending' %}Booking received{% else %}Appointment booked{% endif %} | {{ site_name }}{% endblock %}
 
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
 
@@ -12,10 +12,21 @@
   <div class="container">
     <div class="bk-success">
       <div class="text-center mb-4">
-        <span class="bk-success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
-        <h2 class="mb-2">You're booked, {{ appointment.client_name }}</h2>
-        <p class="bk-muted mb-0">Booking reference <span class="bk-ref">#{{ appointment.id }}</span>. Please keep it for your records.</p>
+        {% if appointment.status == 'pending' %}
+          <span class="bk-success-icon is-pending" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+          <h2 class="mb-2">Booking received, {{ appointment.client_name }}</h2>
+          <p class="mb-2"><span class="bk-status-pill is-pending">Status: Pending payment</span></p>
+          <p class="bk-muted mb-0">Booking reference <span class="bk-ref">#{{ appointment.id }}</span>.
+            Your appointment will be <strong>confirmed once we receive your payment</strong>.</p>
+        {% else %}
+          <span class="bk-success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+          <h2 class="mb-2">You're booked, {{ appointment.client_name }}</h2>
+          <p class="mb-2"><span class="bk-status-pill is-confirmed">Status: Confirmed</span></p>
+          <p class="bk-muted mb-0">Booking reference <span class="bk-ref">#{{ appointment.id }}</span>. Please keep it for your records.</p>
+        {% endif %}
       </div>
+
+      {% if appointment.status == 'pending' %}{% payment_box appointment %}{% endif %}
 
       <div class="bk-panel mb-4">
         <div class="bk-review-row">
@@ -38,6 +49,7 @@
           <div>
             <span class="bk-review-label">Session</span>
             <span class="bk-review-value">{{ appointment.service.name }}, {{ appointment.service.duration_minutes }} min</span>
+            {% if appointment.service.price > 0 %}<span class="bk-muted small d-block">Fee: {{ appointment.service.price|money }}</span>{% endif %}
           </div>
         </div>
         <div class="bk-review-row">
@@ -50,11 +62,13 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2 mt-3">
+          {% if appointment.status == 'confirmed' %}
           <a class="btn"
              target="_blank" rel="noopener"
              href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text={{ 'Counseling session with '|add:appointment.counselor.full_name|urlencode }}&amp;dates={{ appointment.appointment_date|date:'Ymd' }}T{{ appointment.start_time|time:'His' }}/{{ appointment.appointment_date|date:'Ymd' }}T{{ appointment.end_time|time:'His' }}&amp;ctz=Asia/Karachi&amp;details={{ appointment.service.name|urlencode }}%20%E2%80%94%20booking%20%23{{ appointment.id }}">
             <i class="bi bi-calendar-plus me-2" aria-hidden="true"></i>Add to Google Calendar
           </a>
+          {% endif %}
           <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
             <i class="bi bi-printer me-2" aria-hidden="true"></i>Print
           </button>
@@ -64,9 +78,15 @@
       <div class="bk-panel mb-4">
         <h3 class="h6 fw-bold mb-3">What happens next</h3>
         <ol class="bk-next">
+          {% if appointment.status == 'pending' %}
+          <li>Send the payment using the details above.</li>
+          <li>Send the payment screenshot to us on WhatsApp with your reference <strong>#{{ appointment.id }}</strong>.</li>
+          <li>We'll confirm your appointment once the payment is verified.</li>
+          {% else %}
           <li>Your counselor has your booking and will see you at the time above.</li>
+          {% endif %}
           <li>Please be ready 5 to 10 minutes early.</li>
-          <li>Need to reschedule or cancel? <a href="{% url 'contact' %}">Contact us</a> with your reference number.</li>
+          <li>Need to reschedule or cancel? <a class="text-success" href="{% url 'contact' %}">Contact us</a> with your reference number.</li>
         </ol>
       </div>
 

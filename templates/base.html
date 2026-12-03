@@ -5,7 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CONSULTANT Appointments{% endblock %}</title>
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
     {% block meta %}
         <meta name="description" content="Book appointments with our qualified counselors">
     {% endblock %}
@@ -26,8 +27,12 @@
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
-            <a class="navbar-brand navbar-brand-custom" href="#">
-                <img height="60" width="100" src="{% static 'images/logo1.png'%}" alt="STU CONSULTANT Logo">STU CONSULTANT
+            <a class="navbar-brand navbar-brand-custom brand-lockup" href="{% url 'home' %}" aria-label="{{ site_tagline }} home">
+                <img class="brand-icon" height="52" width="52" src="{% static 'images/sc_icon.png' %}" alt="">
+                <span class="brand-text">
+                    <span class="brand-short">{{ site_short_name }}</span>
+                    <span class="brand-tagline">{{ site_tagline }}</span>
+                </span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -41,7 +46,7 @@
                         <a class="nav-link" href="{% url 'services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'counselor_list' %}">Counselors</a>
+                        <a class="nav-link" href="{% url 'counselor_list' %}">Our Team</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'booking_start' %}">Schedule Appointment</a>
@@ -90,12 +95,12 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-4">
-                    <h5 class="">STU CONSULTANT</h5>
+                    <h5 class="">{{ site_short_name }} ({{ site_tagline }})</h5>
                     <p><i>To provide a high quality and cost effective counselling service, our goal is to ensure a safe and trustworthy platform.</i></p>
                 </div>
                 <div class="col-md-4">
                     <h5 class="text-white">Contact</h5>
-                    <p><i class="bi bi-envelope me-2"></i>info@STU.com</p>
+                    <p><i class="bi bi-envelope me-2"></i>info@soulcare.com</p>
                     <p><i class="bi bi-telephone me-2"></i>+1 234 567 8900</p>
                 </div>
                 <div class="col-md-4">
@@ -105,7 +110,7 @@
                 </div>
             </div>
             <hr class="my-4">
-            <p class="text-center mb-0">&copy; 2026 STU CONSULTANT. All rights reserved.</p>
+            <p class="text-center mb-0">&copy; {% now "Y" %} {{ site_name }}. All rights reserved.</p>
         </div>
     </footer>
 
