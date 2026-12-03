@@ -36,7 +36,7 @@ EDITOR_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 # -----------------------------------------------------------------------------
 
 def site_name():
-    return getattr(settings, "SITE_NAME", "STU CONSULTANT")
+    return getattr(settings, "SITE_NAME", "SoulCare Counselling")
 
 
 def ip_hash(request):

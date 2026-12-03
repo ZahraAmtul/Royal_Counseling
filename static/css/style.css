@@ -995,8 +995,6 @@ span {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 24px;
-  background: linear-gradient(145deg, #eef5ff, #f8f1f8);
 }
 
 .consultant-center {
@@ -1306,3 +1304,15 @@ span {
         transform: none;
     }
 }
+
+
+/* ---- Brand lockup: SC icon + name ---- */
+.brand-lockup { display: inline-flex; align-items: center; gap: .65rem; }
+.brand-icon { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; box-shadow: 0 2px 10px rgba(212, 175, 55, .35); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-short { font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; color: #d4af37; }
+.brand-tagline { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 400px) { .brand-tagline { font-size: .68rem; } .brand-icon { width: 44px; height: 44px; } }
+
+/* ---- Our Team page ---- */
+.team-group-title { font-weight: 700; letter-spacing: .04em; }

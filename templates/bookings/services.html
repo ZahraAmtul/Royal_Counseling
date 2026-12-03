@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Services - Royal Counseling{% endblock %}
+{% load booking_tags %}
+{% block title %}Services - {{ site_name }}{% endblock %}
 {% block content %}
 <section class="services-hero">
     <div class="services-image"></div>
@@ -26,7 +27,7 @@
                             {{ service.description|default:"Professional counseling session tailored to your needs." }}
                         </p>
                         {% if service.price > 0 %}
-                        <h4>${{ service.price }}</h4>
+                        <h4>{{ service.price|money }}</h4>
                         {% endif %}
                         <a href="{% url 'booking_start' %}?service={{ service.id }}" class="btn btn-lg">Book Session</a>
                     </div>

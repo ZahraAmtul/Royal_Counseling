@@ -19,9 +19,6 @@ from django.contrib.auth.models import User, Group
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-admin.site.site_header = "STU CONSULTANT Admin"
-admin.site.site_title = "STU CONSULTANT"
-admin.site.index_title = "STU CONSULTANT  Site Administration"
 admin.site.unregister(Group)
 urlpatterns = [
     path('admin/', admin.site.urls),

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static booking_tags %}
 
-{% block title %}Book an appointment | Choose a counselor{% endblock %}
+{% block title %}Book an appointment | Choose a counselor | {{ site_name }}{% endblock %}
 
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
 
@@ -79,7 +79,7 @@
                 <span class="flex-grow-1">
                   <span class="bk-service-top">
                     <span class="bk-option-name">{{ service.name }}</span>
-                    {% if service.price > 0 %}<span class="bk-price">${{ service.price }}</span>{% endif %}
+                    {% if service.price > 0 %}<span class="bk-price">{{ service.price|money }}</span>{% endif %}
                   </span>
                   <span class="bk-option-meta d-block"><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ service.duration_minutes }} minutes</span>
                   {% if service.description %}<span class="bk-service-desc d-block">{{ service.description|truncatewords:28 }}</span>{% endif %}

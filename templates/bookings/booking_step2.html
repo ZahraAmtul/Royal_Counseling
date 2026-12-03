@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Book an appointment | Pick a date and time{% endblock %}
+{% block title %}Book an appointment | Pick a date and time | {{ site_name }}{% endblock %}
 
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
 

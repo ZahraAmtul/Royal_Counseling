@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load static crispy_forms_tags %}
+{% load static crispy_forms_tags booking_tags %}
 
-{% block title %}Book an appointment | Your details{% endblock %}
+{% block title %}Book an appointment | Your details | {{ site_name }}{% endblock %}
 
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
 
@@ -48,7 +48,8 @@
           </div>
 
           {% if service.price > 0 %}
-          <div class="bk-total"><span>Fee</span><span>${{ service.price }}</span></div>
+          <div class="bk-total"><span>Fee</span><span>{{ service.price|money }}</span></div>
+          <p class="bk-muted small mt-2 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Pay by bank transfer after booking. Your appointment is confirmed once payment is received.</p>
           {% endif %}
         </aside>
       </div>
@@ -73,7 +74,7 @@
             {{ form.notes|as_crispy_field }}
 
             <button type="submit" class="btn btn-lg bk-submit mt-2" id="bk-submit">
-              <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Confirm booking
+              <i class="bi bi-check-circle me-2" aria-hidden="true"></i>{% if service.price > 0 %}Book and see payment details{% else %}Confirm booking{% endif %}
             </button>
             <p class="bk-privacy">
               <i class="bi bi-shield-lock" aria-hidden="true"></i>
@@ -107,13 +108,14 @@
   var invalid = form.querySelector('.is-invalid');
   if (invalid) invalid.focus();
 
+  var btnHtml = btn.innerHTML;
   form.addEventListener('submit', function () {
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Booking…';
   });
   window.addEventListener('pageshow', function () {
     btn.disabled = false;
-    btn.innerHTML = '<i class="bi bi-check-circle me-2" aria-hidden="true"></i>Confirm booking';
+    btn.innerHTML = btnHtml;
   });
 })();
 </script>

@@ -14,7 +14,11 @@ class Service(models.Model):
         validators=[MinValueValidator(15)],
         help_text="Duration in minutes"
     )
-    price = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    price = models.DecimalField(
+        'price (PKR)', max_digits=8, decimal_places=2, default=3500,
+        validators=[MinValueValidator(1)],
+        help_text="Session fee in Pakistani rupees. Every session is Rs. 3,500.",
+    )
     image = models.ImageField(
         upload_to='services/',
         blank=True,
@@ -60,7 +64,7 @@ class Counselor(models.Model):
     )
     role_label = models.CharField(
         max_length=60, blank=True,
-        help_text='Optional badge on the counselors page, e.g. "Admin and Founder".'
+        help_text='Optional badge, e.g. "Founder" or "Admin". Anyone with a label is shown in the "Admin & Founder" section of the Our Team page, without a booking button.'
     )
     show_on_booking_page = models.BooleanField(
         default=True,
@@ -157,7 +161,7 @@ class Availability(models.Model):
 class Appointment(models.Model):
     """Booked appointments"""
     STATUS_CHOICES = [
-        ('pending', 'Pending'),
+        ('pending', 'Pending payment'),
         ('confirmed', 'Confirmed'),
         ('cancelled', 'Cancelled'),
         ('completed', 'Completed'),

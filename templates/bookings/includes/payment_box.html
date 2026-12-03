@@ -1,0 +1,41 @@
+{% load booking_tags %}
+<div class="bk-panel bk-payment mb-4" id="payment">
+  <h3 class="h6 fw-bold mb-1"><i class="bi bi-wallet2 me-2" aria-hidden="true"></i>Complete your payment to confirm</h3>
+  <p class="bk-muted small mb-3">
+    Your time is reserved. Please send <strong>{{ appointment.service.price|money }}</strong>
+    within {{ hold_hours }} hours, then send us the payment screenshot on WhatsApp.
+    Write <strong>#{{ appointment.id }}</strong> in the transfer note if your bank allows it.
+  </p>
+
+  {% if bank %}
+  <dl class="bk-pay-list">
+    {% if bank.bank_name %}<div><dt>Bank</dt><dd>{{ bank.bank_name }}</dd></div>{% endif %}
+    {% if bank.account_title %}<div><dt>Account title</dt><dd>{{ bank.account_title }}</dd></div>{% endif %}
+    {% if bank.account_number %}<div><dt>Account number</dt><dd><span class="bk-copy-value">{{ bank.account_number }}</span> <button type="button" class="bk-copy" data-copy="{{ bank.account_number }}" aria-label="Copy account number"><i class="bi bi-copy" aria-hidden="true"></i> Copy</button></dd></div>{% endif %}
+    {% if bank.iban %}<div><dt>IBAN</dt><dd><span class="bk-copy-value">{{ bank.iban }}</span> <button type="button" class="bk-copy" data-copy="{{ bank.iban }}" aria-label="Copy IBAN"><i class="bi bi-copy" aria-hidden="true"></i> Copy</button></dd></div>{% endif %}
+    {% if bank.branch %}<div><dt>Branch</dt><dd>{{ bank.branch }}</dd></div>{% endif %}
+    {% for name, number in wallets %}<div><dt>{{ name }}</dt><dd><span class="bk-copy-value">{{ number }}</span> <button type="button" class="bk-copy" data-copy="{{ number }}" aria-label="Copy {{ name }} number"><i class="bi bi-copy" aria-hidden="true"></i> Copy</button></dd></div>{% endfor %}
+    <div><dt>Amount</dt><dd><strong>{{ appointment.service.price|money }}</strong></dd></div>
+  </dl>
+  {% else %}
+  <p class="alert alert-warning small mb-3">Payment details will be shared with you on WhatsApp.</p>
+  {% endif %}
+
+  {% if whatsapp_link %}
+  <a href="{{ whatsapp_link }}" class="btn bk-whatsapp" target="_blank" rel="noopener">
+    <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Send payment screenshot on WhatsApp
+  </a>
+  <p class="bk-muted small mt-2 mb-0">Questions about payment? Message us on WhatsApp at {{ whatsapp }}.</p>
+  {% endif %}
+</div>
+<script>
+document.querySelectorAll('.bk-copy').forEach(function (btn) {
+  if (btn.dataset.bound) return;
+  btn.dataset.bound = '1';
+  btn.addEventListener('click', function () {
+    var done = function () { var old = btn.innerHTML; btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Copied'; setTimeout(function () { btn.innerHTML = old; }, 1500); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(btn.dataset.copy).then(done); }
+    else { var t = document.createElement('textarea'); t.value = btn.dataset.copy; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  });
+});
+</script>

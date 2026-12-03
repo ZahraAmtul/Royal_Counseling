@@ -37,7 +37,10 @@ INSTALLED_APPS = [
     'blog',
 ]
 
-SITE_NAME = 'STU CONSULTANT'
+# Branding (used in the browser tab, navbar, footer and admin)
+SITE_NAME = 'SoulCare Counselling'       # browser tab / footer / admin
+SITE_SHORT_NAME = 'SC'                     # big letters next to the logo icon
+SITE_TAGLINE = 'Soul Care Counsellors'     # small line under 'SC'
 # Crispy Forms
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
@@ -64,6 +67,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'bookings.context_processors.site_branding',
             ],
         },
     },
@@ -100,7 +104,16 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
+CURRENCY_SYMBOL = 'Rs.'
+PAYMENT_BANK_DETAILS = {
+    'bank_name': 'Meezan Bank',
+    'account_title': 'Tooba',
+    'account_number': '06150113235256',
+    'iban': 'PK53MEZN0006150113235256',
+    'branch': 'Khadim Ali Road branch, Sialkot', 
+}
+PAYMENT_WHATSAPP = '+61 481 339 965' # receives payment screenshots
+PAYMENT_HOLD_HOURS = 24    
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/

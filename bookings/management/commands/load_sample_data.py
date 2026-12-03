@@ -13,7 +13,7 @@ class Command(BaseCommand):
         if not User.objects.filter(username='admin').exists():
             User.objects.create_superuser(
                 username='admin',
-                email='admin@mindcare.com',
+                email='admin@soulcare.example',
                 password='admin123',
                 first_name='Super',
                 last_name='Admin'
@@ -21,48 +21,25 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS('Created superuser: admin / admin123'))
         
         # Create Services (Global - managed by admin only)
+        # Every session is Rs. 3,500 (flat fee).
         services_data = [
             {
                 'name': 'Individual Session',
                 'description': 'One-on-one counseling session for personal issues.',
                 'duration_minutes': 50,
-                'price': 120.00,
-            },
-            {
-                'name': 'Initial Consultation',
-                'description': 'First-time meeting to discuss your concerns.',
-                'duration_minutes': 30,
-                'price': 0.00,
+                'price': 3500,
             },
             {
                 'name': 'Couples Therapy',
                 'description': 'Counseling session for couples to improve relationships.',
                 'duration_minutes': 80,
-                'price': 180.00,
+                'price': 3500,
             },
             {
                 'name': 'Family Session',
                 'description': 'Family counseling to resolve conflicts and improve communication.',
                 'duration_minutes': 90,
-                'price': 200.00,
-            },
-            {
-                'name': 'Group Therapy',
-                'description': 'Small group session focused on shared experiences.',
-                'duration_minutes': 90,
-                'price': 60.00,
-            },
-            {
-                'name': 'EMDR Therapy',
-                'description': 'Eye Movement Desensitization and Reprocessing for trauma.',
-                'duration_minutes': 60,
-                'price': 150.00,
-            },
-            {
-                'name': 'Anxiety Workshop',
-                'description': 'Focused session on anxiety management techniques.',
-                'duration_minutes': 90,
-                'price': 80.00,
+                'price': 3500,
             },
         ]
         
@@ -81,7 +58,7 @@ class Command(BaseCommand):
             {
                 'username': 'sarah',
                 'password': 'sarah123',
-                'email': 'sarah.johnson@mindcare.com',
+                'email': 'sarah.johnson@soulcare.example',
                 'first_name': 'Sarah',
                 'last_name': 'Johnson',
                 'profile': {
@@ -89,7 +66,7 @@ class Command(BaseCommand):
                     'specialization': 'Anxiety, Depression, Stress Management',
                     'bio': 'Dr. Sarah Johnson has over 15 years of experience helping individuals overcome anxiety and depression.',
                 },
-                'services': ['Individual Session', 'Initial Consultation', 'Anxiety Workshop', 'Group Therapy'],
+                'services': ['Individual Session'],
                 'availability': [
                     (0, '09:00', '17:00'),
                     (1, '09:00', '17:00'),
@@ -101,7 +78,7 @@ class Command(BaseCommand):
             {
                 'username': 'michael',
                 'password': 'michael123',
-                'email': 'michael.chen@mindcare.com',
+                'email': 'michael.chen@soulcare.example',
                 'first_name': 'Michael',
                 'last_name': 'Chen',
                 'profile': {
@@ -109,7 +86,7 @@ class Command(BaseCommand):
                     'specialization': 'Couples Therapy, Family Counseling',
                     'bio': 'Dr. Michael Chen specializes in relationship counseling and family therapy.',
                 },
-                'services': ['Individual Session', 'Initial Consultation', 'Couples Therapy', 'Family Session'],
+                'services': ['Individual Session', 'Couples Therapy', 'Family Session'],
                 'availability': [
                     (0, '10:00', '18:00'),
                     (2, '10:00', '18:00'),
@@ -120,7 +97,7 @@ class Command(BaseCommand):
             {
                 'username': 'emily',
                 'password': 'emily123',
-                'email': 'emily.williams@mindcare.com',
+                'email': 'emily.williams@soulcare.example',
                 'first_name': 'Emily',
                 'last_name': 'Williams',
                 'profile': {
@@ -128,7 +105,7 @@ class Command(BaseCommand):
                     'specialization': 'Trauma, PTSD, Grief Counseling',
                     'bio': 'Dr. Emily Williams is a trauma-informed therapist specializing in PTSD and grief.',
                 },
-                'services': ['Individual Session', 'Initial Consultation', 'EMDR Therapy'],
+                'services': ['Individual Session'],
                 'availability': [
                     (1, '08:00', '16:00'),
                     (2, '08:00', '16:00'),

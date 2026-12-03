@@ -87,9 +87,17 @@ class PublicPagesTests(BlogTestBase):
         self.assertContains(res, 'property="og:title"')
         self.assertEqual(list(res.context["related_posts"]), [self.other])
 
-    def test_homepage_latest_posts_excludes_drafts(self):
-        res = self.client.get(reverse("home"))
-        self.assertContains(res, "From our blog")
+    def test_latest_posts_tag_excludes_drafts(self):
+        # The home page no longer shows the blog block, but the tag is kept for later use.
+        from django.template import Context, Template
+        from django.test import RequestFactory
+        html = Template("{% load blog_tags %}{% latest_blog_posts 3 %}").render(
+            Context({"request": RequestFactory().get("/")}))
+        self.assertIn("How to manage stress", html)
+        self.assertNotIn("Secret draft", html)
+
+    def test_list_excludes_drafts(self):
+        res = self.client.get(reverse("blog:list"))
         self.assertContains(res, "How to manage stress")
         self.assertNotContains(res, "Secret draft")
 
